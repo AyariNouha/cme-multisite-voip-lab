@@ -1,0 +1,49 @@
+hostname R-BR
+ip dhcp excluded-address 192.168.30.1 192.168.30.10
+ip dhcp excluded-address 192.168.40.1 192.168.40.10
+ip dhcp pool DATA
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ip dhcp pool VOICE
+ network 192.168.40.0 255.255.255.0
+ default-router 192.168.40.1
+ option 150 ip 192.168.40.1
+interface FastEthernet0/0
+ no shutdown
+interface FastEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+interface FastEthernet0/0.40
+ encapsulation dot1Q 40
+ ip address 192.168.40.1 255.255.255.0
+interface Serial0/0/0
+ ip address 10.0.0.2 255.255.255.252
+ no shutdown
+router ospf 1
+ log-adjacency-changes
+ network 192.168.30.0 0.0.0.255 area 0
+ network 192.168.40.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+dial-peer voice 100 voip
+ destination-pattern 1...
+ session target ipv4:10.0.0.1
+telephony-service
+ max-ephones 2
+ max-dn 10
+ ip source-address 192.168.40.1 port 2000
+ auto assign 1 to 2
+ create cnf-files
+ephone-dn 1
+ number 4001
+ephone-dn 2
+ number 4002
+ephone 1
+ device-security-mode none
+ mac-address 0005.5EB7.1849
+ type 7960
+ button 1:1
+ephone 2
+ device-security-mode none
+ mac-address 0001.9633.9E96
+ type 7960
+ button 1:2

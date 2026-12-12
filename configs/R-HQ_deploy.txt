@@ -1,0 +1,57 @@
+hostname R-HQ
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.20.1 192.168.20.10
+ip dhcp pool DATA
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ip dhcp pool VOICE
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ option 150 ip 192.168.20.1
+interface FastEthernet0/0
+ no shutdown
+interface FastEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+interface FastEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+interface Serial0/0/0
+ ip address 10.0.0.1 255.255.255.252
+ clock rate 64000
+ no shutdown
+router ospf 1
+ log-adjacency-changes
+ network 192.168.10.0 0.0.0.255 area 0
+ network 192.168.20.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+dial-peer voice 100 voip
+ destination-pattern 4...
+ session target ipv4:10.0.0.2
+telephony-service
+ max-ephones 5
+ max-dn 10
+ ip source-address 192.168.20.1 port 2000
+ auto assign 1 to 3
+ create cnf-files
+ephone-dn 1
+ number 1001
+ephone-dn 2
+ number 1002
+ephone-dn 3
+ number 1003
+ephone 1
+ device-security-mode none
+ mac-address 00D0.D39B.DB5A
+ type 7960
+ button 1:1
+ephone 2
+ device-security-mode none
+ mac-address 00E0.F9C5.1A5C
+ type 7960
+ button 1:2
+ephone 3
+ device-security-mode none
+ mac-address 0006.2A10.54BD
+ type 7960
+ button 1:3
